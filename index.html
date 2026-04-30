@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7 Wonders of the World – Stories Carved in Time</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --text-main: #f0f0f0;
+            --text-muted: #a0a0a0;
+            --gold: #d4af37;
+            --gold-glow: rgba(212, 175, 55, 0.5);
+            --transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, .cinematic-text {
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+        }
+
+        /* --- GLOBAL UI --- */
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+            position: absolute;
+        }
+
+        .fade-in {
+            opacity: 1 !important;
+            visibility: visible !important;
+            pointer-events: all !important;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        #audio-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            backdrop-filter: blur(5px);
+            transition: var(--transition);
+        }
+
+        #audio-toggle:hover {
+            box-shadow: 0 0 15px var(--gold-glow);
+            transform: scale(1.1);
+        }
+
+        /* --- LOADER --- */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 2s ease;
+        }
+
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--gold);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--gold);
+            animation: floatup 10s infinite linear;
+            opacity: 0.6;
+        }
+
+        @keyframes floatup {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+        #loader-content {
+            z-index: 1;
+            text-align: center;
+            width: 80%;
+            max-width: 600px;
+        }
+
+        #loader-title {
+            font-size: 2.5rem;
+            color: var(--gold);
+            margin-bottom: 30px;
+            letter-spacing: 4px;
+            text-shadow: 0 0 20px var(--gold-glow);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--gold);
+            box-shadow: 0 0 15px var(--gold);
+            transition: width 0.3s ease;
+        }
+
+        #loader-text {
+            font-style: italic;
+            color: var(--text-muted);
+            height: 24px;
+            transition: opacity 0.5s ease;
+        }
+
+        #enter-btn {
+            margin-top: 40px;
+            padding: 15px 40px;
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        #enter-btn.ready {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        #enter-btn:hover {
+            background: var(--gold);
+            color: var(--bg-color);
+            box-shadow: 0 0 30px var(--gold-glow);
+        }
+
+        /* --- HOMEPAGE --- */
+        #home {
+            min-height: 100vh;
+            padding: 100px 5%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+
+        .home-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .home-header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            color: var(--gold);
+            letter-spacing: 5px;
+        }
+
+        .home-header p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .wonders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .wonder-card {
+            position: relative;
+            height: 450px;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+
+        .wonder-card-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .wonder-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.1) 100%);
+            z-index: 1;
+            transition: var(--transition);
+        }
+
+        .wonder-card-content {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            right: 30px;
+            z-index: 2;
+            transform: translateY(20px);
+            transition: var(--transition);
+        }
+
+        .wonder-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .wonder-card p {
+            color: var(--gold);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .wonder-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px var(--gold-glow);
+        }
+
+        .wonder-card:hover .wonder-card-bg {
+            transform: scale(1.1);
+        }
+
+        .wonder-card:hover::before {
+            background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.1) 100%);
+        }
+
+        .wonder-card:hover .wonder-card-content {
+            transform: translateY(0);
+        }
+
+        .wonder-card:hover p {
+            opacity: 1;
+        }
+
+        /* --- WONDER DETAIL PAGE --- */
+        #wonder-view {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            min-height: 100vh;
+            background: var(--bg-color);
+        }
+
+        #top-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--gold);
+            width: 0%;
+            z-index: 1000;
+            box-shadow: 0 0 10px var(--gold);
+        }
+
+        .nav-buttons {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            z-index: 100;
+            display: flex;
+            gap: 20px;
+        }
+
+        .back-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            transition: var(--transition);
+        }
+
+        .back-btn:hover {
+            color: var(--gold);
+            transform: translateX(-5px);
+        }
+
+        .hero-section {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        #hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 120%; /* Extra height for parallax */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            z-index: 0;
+            filter: brightness(0.6);
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(5,5,5,1) 100%);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            padding: 0 20px;
+        }
+
+        #hero-title {
+            font-size: 5vw;
+            color: #fff;
+            margin-bottom: 10px;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            line-height: 1.1;
+        }
+
+        #hero-subtitle {
+            font-size: 1.5rem;
+            color: var(--gold);
+            letter-spacing: 3px;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0.7;
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator span {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .scroll-arrow {
+            width: 20px;
+            height: 20px;
+            border-bottom: 2px solid #fff;
+            border-right: 2px solid #fff;
+            transform: rotate(45deg);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
+            40% { transform: translateY(-10px) translateX(-50%); }
+            60% { transform: translateY(-5px) translateX(-50%); }
+        }
+
+        .story-section {
+            padding: 100px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .observe-item {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .observe-item.in-view {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            color: var(--gold);
+            margin-bottom: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 2px;
+            background: var(--gold);
+        }
+
+        .backstory-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: var(--text-main);
+            text-align: justify;
+            margin-bottom: 80px;
+            column-count: 2;
+            column-gap: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .backstory-text { column-count: 1; }
+        }
+
+        .facts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 100px;
+        }
+
+        .fact-card {
+            background: rgba(20, 20, 20, 0.8);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fact-card::before {
+            content: '?';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Cinzel', serif;
+            font-size: 5rem;
+            color: rgba(255,255,255,0.03);
+            transition: var(--transition);
+        }
+
+        .fact-card:hover {
+            border-color: var(--gold);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            transform: translateY(-5px);
+        }
+
+        .fact-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .fact-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+        
+        .fact-card.revealed .fact-text {
+            color: #fff;
+        }
+
+        .fact-card.revealed::before {
+            opacity: 0;
+        }
+
+        .narration-box {
+            background: linear-gradient(135deg, rgba(30,30,30,0.9), rgba(10,10,10,0.9));
+            padding: 50px;
+            border-left: 4px solid var(--gold);
+            font-size: 1.4rem;
+            font-style: italic;
+            line-height: 1.8;
+            margin-bottom: 80px;
+            position: relative;
+        }
+
+        .narration-box::before {
+            content: '"';
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            font-family: 'Cinzel', serif;
+            font-size: 4rem;
+            color: rgba(212, 175, 55, 0.2);
+            line-height: 1;
+        }
+
+        .action-area {
+            text-align: center;
+            padding-bottom: 80px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn-solid {
+            background: var(--gold);
+            color: #000;
+        }
+
+        .btn:hover {
+            background: var(--gold);
+            color: #000;
+            box-shadow: 0 0 20px var(--gold-glow);
+        }
+
+        /* --- QUIZ MODAL --- */
+        #quiz-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .quiz-content {
+            background: #111;
+            border: 1px solid var(--gold);
+            padding: 50px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .close-quiz {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .close-quiz:hover { color: #fff; }
+
+        #quiz-question {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            font-family: 'Cinzel', serif;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .quiz-option {
+            background: #222;
+            border: 1px solid #333;
+            padding: 15px;
+            color: #fff;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+        }
+
+        .quiz-option:hover {
+            background: #333;
+            border-color: var(--gold);
+        }
+
+        .quiz-option.correct {
+            background: rgba(46, 204, 113, 0.2);
+            border-color: #2ecc71;
+        }
+
+        .quiz-option.wrong {
+            background: rgba(231, 76, 60, 0.2);
+            border-color: #e74c3c;
+        }
+
+        #quiz-feedback {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            min-height: 30px;
+            color: var(--gold);
+        }
+
+        /* --- OUTRO --- */
+        #outro {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .outro-text {
+            font-size: 3vw;
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            letter-spacing: 5px;
+            line-height: 1.5;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 2s ease;
+        }
+
+        .outro-text.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #restart-btn {
+            margin-top: 50px;
+            opacity: 0;
+            transition: opacity 1s ease 3s; /* Delay appearance */
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- AUDIO TOGGLE -->
+    <button id="audio-toggle" title="Toggle Audio">🔊</button>
+
+    <!-- 1. LOADER -->
+    <div id="loader">
+        <div class="particles" id="particles-container"></div>
+        <div id="loader-content">
+            <h1 id="loader-title">7 WONDERS</h1>
+            <div class="progress-container">
+                <div id="progress-bar"></div>
+            </div>
+            <p id="loader-text">Awakening the past...</p>
+            <button id="enter-btn" onclick="app.enterSite()">Begin Journey</button>
+        </div>
+    </div>
+
+    <!-- 2. HOMEPAGE -->
+    <div id="home" class="hidden">
+        <div class="home-header">
+            <h1>Stories Carved in Time</h1>
+            <p>Select a wonder to explore its legacy</p>
+        </div>
+        <div class="wonders-grid" id="wonders-grid">
+            <!-- Cards injected via JS -->
+        </div>
+    </div>
+
+    <!-- 3. WONDER VIEW -->
+    <div id="wonder-view" class="hidden">
+        <div id="top-progress"></div>
+        <div class="nav-buttons">
+            <button class="back-btn" onclick="app.closeWonder()">
+                <span>←</span> Return to Map
+            </button>
+        </div>
+
+        <section class="hero-section">
+            <div id="hero-bg"></div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <h1 id="hero-title" class="cinematic-text">Wonder Title</h1>
+                <p id="hero-subtitle">Location</p>
+            </div>
+            <div class="scroll-indicator">
+                <span>Scroll to explore</span>
+                <div class="scroll-arrow"></div>
+            </div>
+        </section>
+
+        <section class="story-section">
+            <h2 class="section-title observe-item">The Backstory</h2>
+            <div class="backstory-text observe-item" id="wonder-backstory">
+                <!-- Text injected via JS -->
+            </div>
+
+            <h2 class="section-title observe-item">Hidden Truths</h2>
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 30px; font-style: italic;" class="observe-item">Click panels to reveal</p>
+            <div class="facts-grid" id="wonder-facts">
+                <!-- Facts injected via JS -->
+            </div>
+
+            <div class="narration-box observe-item" id="wonder-narration">
+                <!-- Narration injected via JS -->
+            </div>
+
+            <div class="action-area observe-item">
+                <button class="btn btn-solid" id="btn-quiz" onclick="app.openQuiz()">Test Your Knowledge</button>
+                <button class="btn" onclick="app.closeWonder()">Continue Journey</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- 4. QUIZ MODAL -->
+    <div id="quiz-modal" class="hidden">
+        <div class="quiz-content">
+            <span class="close-quiz" onclick="app.closeQuiz()">×</span>
+            <h3 id="quiz-question">Question?</h3>
+            <div class="quiz-options" id="quiz-options">
+                <!-- Options injected via JS -->
+            </div>
+            <p id="quiz-feedback"></p>
+        </div>
+    </div>
+
+    <!-- 5. OUTRO -->
+    <div id="outro" class="hidden">
+        <div class="outro-text" id="outro-line1">Seven wonders.</div>
+        <div class="outro-text" id="outro-line2" style="margin-top: 10px;">One world.</div>
+        <div class="outro-text" id="outro-line3" style="margin-top: 10px; color: #fff;">Countless stories.</div>
+        <button id="restart-btn" class="btn" onclick="app.restart()">Return to Present</button>
+    </div>
+
+    <!-- MAIN LOGIC -->
+    <script>
+        /**
+         * PROCEDURAL AUDIO ENGINE
+         * Generates cinematic soundscapes using Web Audio API.
+         * Ensures no broken audio links and offline capability.
+         */
+        class SoundscapeEngine {
+            constructor() {
+                this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                this.masterGain = this.ctx.createGain();
+                this.masterGain.gain.value = 0.5;
+                this.masterGain.connect(this.ctx.destination);
+                
+                this.activeNodes = [];
+                this.isMuted = false;
+                this.currentTheme = null;
+            }
+
+            resume() {
+                if(this.ctx.state === 'suspended') this.ctx.resume();
+            }
+
+            toggleMute() {
+                this.isMuted = !this.isMuted;
+                this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : 0.5, this.ctx.currentTime, 0.1);
+                return this.isMuted;
+            }
+
+            stopAll() {
+                this.activeNodes.forEach(node => {
+                    try {
+                        if(node.stop) node.stop();
+                        if(node.disconnect) node.disconnect();
+                    } catch(e) {}
+                });
+                this.activeNodes = [];
+            }
+
+            // A helper to fade in nodes
+            createFadingGain(maxGain = 0.5, duration = 2) {
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(maxGain, this.ctx.currentTime + duration);
+                gain.connect(this.masterGain);
+                this.activeNodes.push(gain);
+                return gain;
+            }
+
+            // Generates Pink Noise for Wind/Crowds
+            createNoise() {
+                const bufferSize = this.ctx.sampleRate * 2;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const output = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    let white = Math.random() * 2 - 1;
+                    output[i] = (lastOut + (0.02 * white)) / 1.02;
+                    lastOut = output[i];
+                    output[i] *= 3.5;
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+                noise.loop = true;
+                return noise;
+            }
+
+            playTheme(theme) {
+                if(this.currentTheme === theme) return;
+                this.stopAll();
+                this.currentTheme = theme;
+                this.resume();
+
+                // Procedural themes based on the Wonder
+                switch(theme) {
+                    case 'wind': // Great Wall, Petra
+                        this.playWind();
+                        break;
+                    case 'spiritual': // Christ the Redeemer, Taj Mahal
+                        this.playDrone([220, 277.18, 329.63]); // A Major chord
+                        break;
+                    case 'tribal': // Chichen Itza
+                        this.playDrone([130.81, 196.00], 'square'); // Deep low hum
+                        this.playPulse();
+                        break;
+                    case 'crowd': // Colosseum
+                        this.playRumble();
+                        break;
+                    case 'mountain': // Machu Picchu
+                        this.playDrone([349.23, 440, 523.25], 'sine', 0.2); // F Major, airy
+                        this.playWind(0.1);
+                        break;
+                    case 'home':
+                        this.playDrone([196, 246.94, 293.66], 'sine', 0.3); // G Major calm
+                        break;
+                }
+            }
+
+            playWind(maxVol = 0.4) {
+                const bufferSize = this.ctx.sampleRate * 2;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const output = buffer.getChannelData(0);
+                let b0, b1, b2, b3, b4, b5, b6;
+                b0 = b1 = b2 = b3 = b4 = b5 = b6 = 0.0;
+                for (let i = 0; i < bufferSize; i++) {
+                    let white = Math.random() * 2 - 1;
+                    b0 = 0.99886 * b0 + white * 0.0555179;
+                    b1 = 0.99332 * b1 + white * 0.0750759;
+                    b2 = 0.96900 * b2 + white * 0.1538520;
+                    b3 = 0.86650 * b3 + white * 0.3104856;
+                    b4 = 0.55000 * b4 + white * 0.5329522;
+                    b5 = -0.7616 * b5 - white * 0.0168980;
+                    output[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+                    output[i] *= 0.11;
+                    b6 = white * 0.115926;
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+                noise.loop = true;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 400; // Muffled wind
+
+                // LFO to modulate wind frequency
+                const lfo = this.ctx.createOscillator();
+                lfo.frequency.value = 0.1; // slow sweep
+                const lfoGain = this.ctx.createGain();
+                lfoGain.gain.value = 300;
+                lfo.connect(lfoGain);
+                lfoGain.connect(filter.frequency);
+                
+                const gainNode = this.createFadingGain(maxVol, 3);
+                noise.connect(filter);
+                filter.connect(gainNode);
+                
+                noise.start();
+                lfo.start();
+                this.activeNodes.push(noise, lfo, filter);
+            }
+
+            playDrone(frequencies, type = 'sine', vol = 0.3) {
+                frequencies.forEach((freq, index) => {
+                    const osc = this.ctx.createOscillator();
+                    osc.type = type;
+                    osc.frequency.value = freq;
+
+                    // Slight detune for richness
+                    osc.detune.value = (Math.random() - 0.5) * 10;
+
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.value = 800;
+
+                    const gain = this.createFadingGain(vol / frequencies.length, 4 + index);
+                    
+                    // Slow volume LFO
+                    const lfo = this.ctx.createOscillator();
+                    lfo.frequency.value = 0.05 + (Math.random() * 0.05);
+                    const lfoGain = this.ctx.createGain();
+                    lfoGain.gain.value = vol / frequencies.length * 0.5;
+                    lfo.connect(lfoGain);
+                    lfoGain.connect(gain.gain);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+
+                    osc.start();
+                    lfo.start();
+                    this.activeNodes.push(osc, lfo, filter);
+                });
+            }
+
+            playPulse() {
+                const osc = this.ctx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.value = 60; // Deep bass
+
+                const gain = this.createFadingGain(0.5, 2);
+                
+                // Fast tremolo for pulse effect
+                const lfo = this.ctx.createOscillator();
+                lfo.frequency.value = 2; // 2 beats per second
+                const lfoGain = this.ctx.createGain();
+                lfoGain.gain.value = 0.5;
+                lfo.connect(lfoGain);
+                lfoGain.connect(gain.gain);
+
+                osc.connect(gain);
+                osc.start();
+                lfo.start();
+                this.activeNodes.push(osc, lfo);
+            }
+
+            playRumble() {
+                this.playWind(0.2); // Base noise
+                const filter = this.activeNodes[this.activeNodes.length-1]; // Get the filter from wind
+                if(filter && filter.frequency) {
+                    filter.type = 'bandpass';
+                    filter.frequency.value = 150; // Low rumble
+                    filter.Q.value = 0.5;
+                }
+            }
+        }
+
+        let lastOut = 0; // For noise gen
+
+        /**
+         * DATA STRUCTURE
+         */
+        const WONDERS = [
+            {
+                id: 'china',
+                name: 'Great Wall of China',
+                location: 'China',
+                bg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/The_Great_Wall_of_China_at_Jinshanling-edit.jpg/1920px-The_Great_Wall_of_China_at_Jinshanling-edit.jpg',
+                theme: 'wind',
+                backstory: "Stretching across deserts, grasslands, mountains, and plateaus, the Great Wall of China is an awe-inspiring testament to human engineering. Originally conceived by Emperor Qin Shi Huang in the third century B.C. as a means to prevent incursions from barbarian nomads, the wall is not a single continuous structure, but rather a series of fortifications built and rebuilt over millennia. The most famous and best-preserved sections were erected during the Ming Dynasty (1368–1644). It stands as a profound symbol of China's enduring strength, reflecting the blood, sweat, and tears of millions of soldiers, peasants, and prisoners who perished during its construction.",
+                facts: [
+                    { icon: '🧱', text: "It is held together in parts by sticky rice mortar." },
+                    { icon: '📏', text: "The total length is officially 21,196 km (13,170 miles)." },
+                    { icon: '👀', text: "It is a myth that it can be seen from space with the naked eye." }
+                ],
+                narration: "A dragon of stone resting upon the spine of the earth. Its scales are watchtowers, its breath the freezing wind of the northern steppes.",
+                quiz: {
+                    q: "Which Chinese dynasty built the most famous, well-preserved sections of the wall?",
+                    options: ["Han Dynasty", "Ming Dynasty", "Qing Dynasty", "Tang Dynasty"],
+                    answer: 1
+                }
+            },
+            {
+                id: 'petra',
+                name: 'Petra',
+                location: 'Jordan',
+                bg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Treasury_petra_crop.jpeg/1920px-Treasury_petra_crop.jpeg',
+                theme: 'wind',
+                backstory: "Hidden amidst rugged desert canyons and mountains, Petra was the flourishing capital of the Nabataean Empire from the 1st century BC. Known as the 'Rose City' due to the color of the stone out of which it is carved, it was a crucial crossroads for the silk, spice, and other trade routes that linked China, India, and southern Arabia with Egypt, Syria, Greece, and Rome. The city's masterful water management system—comprising dams, conduits, and cisterns—allowed the Nabataeans to survive and thrive in an arid desert environment. It remained unknown to the Western world until 1812, when Swiss explorer Johann Ludwig Burckhardt disguised himself as an Arab scholar to infiltrate the guarded site.",
+                facts: [
+                    { icon: '🌹', text: "Also known as the 'Rose City' for its pink sandstone cliffs." },
+                    { icon: '🎬', text: "Featured prominently in 'Indiana Jones and the Last Crusade'." },
+                    { icon: '🏺', text: "Only about 15% of the city has been uncovered by archaeologists." }
+                ],
+                narration: "A city half as old as time, carved entirely from the blushing desert rock. It whispers secrets of ancient traders carrying frankincense and myrrh.",
+                quiz: {
+                    q: "Who were the ancient people who carved and inhabited the city of Petra?",
+                    options: ["The Romans", "The Egyptians", "The Nabataeans", "The Sumerians"],
+                    answer: 2
+                }
+            },
+            {
+                id: 'christ',
+                name: 'Christ the Redeemer',
+                location: 'Brazil',
+                bg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Christ_the_Redeemer_-_Cristo_Redentor.jpg/1920px-Christ_the_Redeemer_-_Cristo_Redentor.jpg',
+                theme: 'spiritual',
+                backstory: "Towering 30 meters tall atop the 700-meter Mount Corcovado, Christ the Redeemer watches over the vibrant city of Rio de Janeiro. Designed by French sculptor Paul Landowski and built by Brazilian engineer Heitor da Silva Costa in collaboration with French engineer Albert Caquot, this colossal Art Deco statue was completed in 1931. Constructed of reinforced concrete clad in thousands of triangular soapstone tiles, it was funded almost entirely by donations from Brazilian Catholics. With arms stretching 28 meters wide, the statue serves as a universal symbol of peace, welcoming all who come to the city.",
+                facts: [
+                    { icon: '⚡', text: "The statue is struck by lightning 3 to 6 times a year." },
+                    { icon: '🗿', text: "It is covered in 6 million soapstone tiles." },
+                    { icon: '📏', text: "The right arm points to south Rio, and the left to north Rio." }
+                ],
+                narration: "High above the sprawling metropolis, shrouded in mist and illuminated by the sun, a silent guardian offers an eternal embrace.",
+                quiz: {
+                    q: "What architectural/art style is Christ the Redeemer considered to be?",
+                    options: ["Gothic", "Art Deco", "Baroque", "Neoclassical"],
+                    answer: 1
+                }
+            },
+            {
+                id: 'machu',
+                name: 'Machu Picchu',
+                location: 'Peru',
+                bg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Machu_Picchu%2C_Peru.jpg/1920px-Machu_Picchu%2C_Peru.jpg',
+                theme: 'mountain',
+                backstory: "Perched dramatically 2,430 meters above sea level on a misty Andean ridge, Machu Picchu is the most familiar icon of the Inca civilization. Believed to have been built in the 1450s as a royal estate for the Inca emperor Pachacuti, the complex is a masterpiece of dry-stone architecture. The massive blocks were cut so precisely that not even a knife blade can fit between them, allowing the structures to withstand centuries of earthquakes. Abandoned shortly after the Spanish conquest, it remained hidden from the outside world until American historian Hiram Bingham brought it to international attention in 1911.",
+                facts: [
+                    { icon: '⛰️', text: "It is built on two fault lines but is highly earthquake-resistant." },
+                    { icon: '🦙', text: "Llamas are the primary groundskeepers of the site today." },
+                    { icon: '🧱', text: "The stones were cut to fit together tightly without mortar." }
+                ],
+                narration: "A sacred citadel lost among the clouds. Here, the mountains themselves were worshipped, and the stones align perfectly with the cosmos.",
+                quiz: {
+                    q: "Which explorer is credited with revealing Machu Picchu to the outside world in 1911?",
+                    options: ["Christopher Columbus", "Hiram Bingham", "Francisco Pizarro", "Ferdinand Magellan"],
+                    answer: 1
+                }
+            },
+            {
+                id: 'chichen',
+                name: 'Chichén Itzá',
+                location: 'Mexico',
+                bg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Chichen_Itza_3.jpg/1920px-Chichen_Itza_3.jpg',
+                theme: 'tribal',
+                backstory: "Located on the Yucatán Peninsula, Chichén Itzá was a massive pre-Columbian city built by the Maya people. At its zenith between the 9th and 12th centuries, it was a political and economic powerhouse. The site exhibits a multitude of architectural styles, reflecting its diverse population and the influence of central Mexican cultures. The focal point is the Temple of Kukulcan, or El Castillo, a step pyramid that demonstrates the Maya's profound understanding of astronomy. During the spring and autumn equinoxes, shadows cast on the pyramid create the illusion of a feathered serpent slithering down the steps.",
+                facts: [
+                    { icon: '🐍', text: "Shadows form a slithering snake on the pyramid during equinoxes." },
+                    { icon: '📅', text: "El Castillo has exactly 365 steps, representing the solar year." },
+                    { icon: '🔊', text: "A clap at the pyramid's base echoes back sounding like a quetzal bird." }
+                ],
+                narration: "In the heart of the jungle, the Maya plotted the stars. Their pyramids are stone calendars, harmonizing earth with the heavens.",
+                quiz: {
+                    q: "What phenomenon occurs on El Castillo during the spring and autumn equinoxes?",
+                    options: ["It glows red", "A snake shadow appears", "Water flows from the top", "Stars align with the peak"],
+                    answer: 1
+                }
+            },
+            {
+                id: 'colosseum',
+                name: 'Colosseum',
+                location: 'Italy',
+                bg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1920px-Colosseo_2020.jpg',
+                theme: 'crowd',
+                backstory: "Situated in the center of Rome, the Colosseum is the largest ancient amphitheater ever built, and is still the largest standing amphitheater in the world today. Commissioned around A.D. 70-72 by Emperor Vespasian of the Flavian dynasty as a gift to the Roman people, it opened a decade later with 100 days of games. Holding an estimated 50,000 to 80,000 spectators, it was used for gladiatorial contests, public spectacles, animal hunts, executions, re-enactments of famous battles, and dramas based on Classical mythology. It stands as a dual symbol of architectural genius and the brutality of ancient entertainment.",
+                facts: [
+                    { icon: '🏟️', text: "It had a retractable awning called a 'velarium' to provide shade." },
+                    { icon: '⚔️', text: "An estimated 400,000 people died in the arena." },
+                    { icon: '🌊', text: "It could occasionally be flooded for mock naval battles." }
+                ],
+                narration: "The epicenter of blood and glory. Can you hear the roar of fifty thousand voices echoing off the travertine stone?",
+                quiz: {
+                    q: "What was the retractable awning used to shade spectators called?",
+                    options: ["Velarium", "Hypogeum", "Spoliarium", "Gladius"],
+                    answer: 0
+                }
+            },
+            {
+                id: 'taj',
+                name: 'Taj Mahal',
+                location: 'India',
+                bg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Taj_Mahal%2C_Agra%2C_India_edit3.jpg/1920px-Taj_Mahal%2C_Agra%2C_India_edit3.jpg',
+                theme: 'spiritual',
+                backstory: "An immense mausoleum of white marble, built in Agra between 1631 and 1648 by order of the Mughal emperor Shah Jahan in memory of his favorite wife, Mumtaz Mahal. It is universally admired as the jewel of Muslim art in India and one of the most magnificent masterpieces of the world's heritage. The Taj Mahal complex is believed to have been completed in its entirety in 1653 at a cost estimated at the time to be around 32 million rupees. Over 20,000 artisans under the guidance of a board of architects were employed in its construction. The marble changes color depending on the light of the day, reflecting the shifting moods of the emperor's love.",
+                facts: [
+                    { icon: '💎', text: "The marble was inlaid with 28 types of precious and semi-precious stones." },
+                    { icon: '⚖️', text: "The minarets lean slightly outward to protect the tomb in an earthquake." },
+                    { icon: '🎨', text: "Its color appears pink in the morning, white in the day, and golden at night." }
+                ],
+                narration: "A tear on the cheek of time. A monument to eternal love, perfectly symmetrical, reflecting the heavens in its quiet pools.",
+                quiz: {
+                    q: "Why were the four minarets around the Taj Mahal built leaning slightly outward?",
+                    options: ["Optical illusion", "To prevent falling on the tomb during earthquakes", "Architectural mistake", "To align with the stars"],
+                    answer: 1
+                }
+            }
+        ];
+
+        /**
+         * APPLICATION CONTROLLER
+         */
+        const app = {
+            audioEngine: new SoundscapeEngine(),
+            currentWonder: null,
+            viewedWonders: new Set(),
+
+            init() {
+                this.createParticles();
+                this.simulateLoading();
+                this.setupAudioToggle();
+                this.setupScrollObserver();
+            },
+
+            createParticles() {
+                const container = document.getElementById('particles-container');
+                for (let i = 0; i < 50; i++) {
+                    const p = document.createElement('div');
+                    p.className = 'particle';
+                    p.style.left = `${Math.random() * 100}%`;
+                    p.style.animationDuration = `${5 + Math.random() * 10}s`;
+                    p.style.animationDelay = `${Math.random() * 5}s`;
+                    container.appendChild(p);
+                }
+            },
+
+            simulateLoading() {
+                let progress = 0;
+                const bar = document.getElementById('progress-bar');
+                const texts = ["Dusting off ancient texts...", "Carving the stones...", "Summoning the spirits...", "Preparing your journey..."];
+                const textEl = document.getElementById('loader-text');
+                const btn = document.getElementById('enter-btn');
+                
+                let textIndex = 0;
+                const textInterval = setInterval(() => {
+                    textEl.style.opacity = 0;
+                    setTimeout(() => {
+                        textIndex = (textIndex + 1) % texts.length;
+                        textEl.innerText = texts[textIndex];
+                        textEl.style.opacity = 1;
+                    }, 500);
+                }, 2000);
+
+                const interval = setInterval(() => {
+                    progress += Math.random() * 15;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(interval);
+                        clearInterval(textInterval);
+                        bar.style.width = '100%';
+                        textEl.innerText = "The gate is open.";
+                        btn.classList.add('ready');
+                    } else {
+                        bar.style.width = progress + '%';
+                    }
+                }, 400);
+            },
+
+            setupAudioToggle() {
+                const toggle = document.getElementById('audio-toggle');
+                toggle.addEventListener('click', () => {
+                    const isMuted = this.audioEngine.toggleMute();
+                    toggle.innerText = isMuted ? '🔇' : '🔊';
+                });
+            },
+
+            enterSite() {
+                document.getElementById('loader').classList.add('hidden');
+                document.getElementById('home').classList.remove('hidden');
+                document.getElementById('home').classList.add('fade-in');
+                
+                // Initialize Audio Context on user gesture
+                this.audioEngine.resume();
+                this.audioEngine.playTheme('home');
+
+                this.renderHome();
+            },
+
+            renderHome() {
+                const grid = document.getElementById('wonders-grid');
+                grid.innerHTML = '';
+                WONDERS.forEach(w => {
+                    const card = document.createElement('div');
+                    card.className = 'wonder-card';
+                    // Show a checkmark if visited
+                    const visited = this.viewedWonders.has(w.id) ? ' <span style="color:#2ecc71">✓</span>' : '';
+                    card.innerHTML = `
+                        <div class="wonder-card-bg" style="background-image: url('${w.bg}')"></div>
+                        <div class="wonder-card-content">
+                            <h2>${w.name}${visited}</h2>
+                            <p>${w.location}</p>
+                        </div>
+                    `;
+                    card.onclick = () => this.openWonder(w.id);
+                    grid.appendChild(card);
+                });
+
+                // Check if all wonders viewed to show ending
+                if(this.viewedWonders.size === WONDERS.length && !this.outroShown) {
+                    this.showOutro();
+                }
+            },
+
+            openWonder(id) {
+                this.currentWonder = WONDERS.find(w => w.id === id);
+                this.viewedWonders.add(id);
+
+                document.getElementById('home').classList.add('hidden');
+                document.getElementById('home').classList.remove('fade-in');
+                
+                const wv = document.getElementById('wonder-view');
+                wv.classList.remove('hidden');
+                wv.classList.add('fade-in');
+
+                // Populate Data
+                document.getElementById('hero-bg').style.backgroundImage = `url('${this.currentWonder.bg}')`;
+                document.getElementById('hero-title').innerText = this.currentWonder.name;
+                document.getElementById('hero-subtitle').innerText = this.currentWonder.location;
+                document.getElementById('wonder-backstory').innerText = this.currentWonder.backstory;
+                document.getElementById('wonder-narration').innerText = this.currentWonder.narration;
+
+                // Facts
+                const factsContainer = document.getElementById('wonder-facts');
+                factsContainer.innerHTML = '';
+                this.currentWonder.facts.forEach(f => {
+                    const div = document.createElement('div');
+                    div.className = 'fact-card';
+                    div.innerHTML = `<span class="fact-icon">${f.icon}</span><span class="fact-text">${f.text}</span>`;
+                    div.onclick = () => div.classList.toggle('revealed');
+                    factsContainer.appendChild(div);
+                });
+
+                // Reset Scroll
+                window.scrollTo(0,0);
+                document.getElementById('top-progress').style.width = '0%';
+
+                // Audio
+                this.audioEngine.playTheme(this.currentWonder.theme);
+
+                // Reset Observers
+                document.querySelectorAll('.observe-item').forEach(el => {
+                    el.classList.remove('in-view');
+                    this.observer.observe(el);
+                });
+            },
+
+            closeWonder() {
+                document.getElementById('wonder-view').classList.add('hidden');
+                document.getElementById('wonder-view').classList.remove('fade-in');
+                document.getElementById('home').classList.remove('hidden');
+                document.getElementById('home').classList.add('fade-in');
+                
+                this.currentWonder = null;
+                this.audioEngine.playTheme('home');
+                this.renderHome(); // Re-render to show checkmarks
+            },
+
+            setupScrollObserver() {
+                // Parallax and Progress Bar
+                window.addEventListener('scroll', () => {
+                    if(!this.currentWonder) return;
+                    
+                    // Progress Bar
+                    const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    const scrolled = (winScroll / height) * 100;
+                    document.getElementById('top-progress').style.width = scrolled + "%";
+
+                    // Parallax bg
+                    const bg = document.getElementById('hero-bg');
+                    bg.style.transform = `translateY(${winScroll * 0.5}px)`;
+                });
+
+                // Fade-in Elements
+                this.observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('in-view');
+                            this.observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.2 });
+            },
+
+            openQuiz() {
+                if(!this.currentWonder) return;
+                const modal = document.getElementById('quiz-modal');
+                const qData = this.currentWonder.quiz;
+                
+                document.getElementById('quiz-question').innerText = qData.q;
+                const optsContainer = document.getElementById('quiz-options');
+                optsContainer.innerHTML = '';
+                document.getElementById('quiz-feedback').innerText = '';
+
+                qData.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'quiz-option';
+                    btn.innerText = opt;
+                    btn.onclick = () => this.checkAnswer(btn, index, qData.answer);
+                    optsContainer.appendChild(btn);
+                });
+
+                modal.classList.remove('hidden');
+                modal.classList.add('fade-in');
+            },
+
+            closeQuiz() {
+                document.getElementById('quiz-modal').classList.add('hidden');
+                document.getElementById('quiz-modal').classList.remove('fade-in');
+            },
+
+            checkAnswer(btnElement, selectedIdx, correctIdx) {
+                // Disable all buttons
+                document.querySelectorAll('.quiz-option').forEach(b => b.style.pointerEvents = 'none');
+                
+                const feedback = document.getElementById('quiz-feedback');
+                if (selectedIdx === correctIdx) {
+                    btnElement.classList.add('correct');
+                    feedback.style.color = '#2ecc71';
+                    feedback.innerText = "Correct. History remembers.";
+                } else {
+                    btnElement.classList.add('wrong');
+                    // Highlight correct one
+                    document.querySelectorAll('.quiz-option')[correctIdx].classList.add('correct');
+                    feedback.style.color = '#e74c3c';
+                    feedback.innerText = "Incorrect. The sands of time clouded your memory.";
+                }
+            },
+
+            showOutro() {
+                this.outroShown = true;
+                const outro = document.getElementById('outro');
+                outro.classList.remove('hidden');
+                outro.classList.add('fade-in');
+                
+                this.audioEngine.playTheme('home'); // Peaceful ending
+
+                setTimeout(() => document.getElementById('outro-line1').classList.add('visible'), 1000);
+                setTimeout(() => document.getElementById('outro-line2').classList.add('visible'), 3000);
+                setTimeout(() => document.getElementById('outro-line3').classList.add('visible'), 5000);
+                setTimeout(() => document.getElementById('restart-btn').style.opacity = 1, 7000);
+            },
+
+            restart() {
+                this.viewedWonders.clear();
+                this.outroShown = false;
+                document.getElementById('outro').classList.add('hidden');
+                this.renderHome();
+            }
+        };
+
+        // Initialize App on Load
+        window.onload = () => {
+            app.init();
+        };
+
+    </script>
+</body>
+</html>
